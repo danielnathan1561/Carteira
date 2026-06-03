@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Minha Carteira</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e14;
+    --surface: #111720;
+    --surface2: #161d28;
+    --border: #1e2d3d;
+    --accent: #00d4ff;
+    --accent2: #00ff88;
+    --accent3: #ff6b35;
+    --red: #ff4757;
+    --text: #e8f0fe;
+    --muted: #5a7a96;
+    --card-glow: 0 0 30px rgba(0,212,255,0.06);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .app { position: relative; z-index: 1; max-width: 480px; margin: 0 auto; padding: 0 0 80px; }
+
+  /* Header */
+  header {
+    padding: 24px 20px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, rgba(0,212,255,0.04) 0%, transparent 100%);
+  }
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 18px;
+    letter-spacing: -0.5px;
+    color: var(--accent);
+  }
+  .logo span { color: var(--text); }
+  .date-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 4px 10px;
+    border-radius: 20px;
+  }
+
+  /* Summary cards row */
+  .summary {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding: 16px 20px;
+  }
+  .summary-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    box-shadow: var(--card-glow);
+    animation: fadeUp 0.4s ease both;
+  }
+  .summary-card:nth-child(1) { animation-delay: 0.1s; }
+  .summary-card:nth-child(2) { animation-delay: 0.15s; }
+  .summary-card.highlight {
+    grid-column: 1 / -1;
+    background: linear-gradient(135deg, #0d1f2d 0%, #091a2a 100%);
+    border-color: rgba(0,212,255,0.25);
+    animation-delay: 0.05s;
+  }
+  .card-label {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .card-value {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1;
+  }
+  .card-value.big { font-size: 28px; color: var(--accent); }
+  .card-sub {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  .badge {
+    display: inline-block;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 3px 8px;
+    border-radius: 6px;
+    margin-top: 6px;
+  }
+  .badge.up { background: rgba(0,255,136,0.12); color: var(--accent2); }
+  .badge.down { background: rgba(255,71,87,0.12); color: var(--red); }
+
+  /* Section titles */
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 8px 20px 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 6px;
+    padding: 0 20px 14px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    flex-shrink: 0;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    transition: all 0.2s;
+  }
+  .tab.active {
+    background: var(--accent);
+    color: var(--bg);
+    border-color: var(--accent);
+    font-weight: 700;
+  }
+
+  /* Asset list */
+  .asset-list { padding: 0 20px; display: flex; flex-direction: column; gap: 8px; }
+  .asset-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    animation: fadeUp 0.4s ease both;
+    transition: border-color 0.2s;
+  }
+  .asset-card:active { border-color: var(--accent); }
+  .asset-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+  .asset-info { flex: 1; min-width: 0; }
+  .asset-ticker {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .asset-name {
+    font-size: 11px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .asset-right { text-align: right; flex-shrink: 0; }
+  .asset-price {
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+  }
+  .asset-change {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    margin-top: 2px;
+  }
+  .up-text { color: var(--accent2); }
+  .down-text { color: var(--red); }
+
+  /* Mini sparkline */
+  .sparkline { margin-top: 6px; }
+
+  /* News */
+  .news-list { padding: 0 20px; display: flex; flex-direction: column; gap: 10px; }
+  .news-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    animation: fadeUp 0.4s ease both;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+  .news-card:active { border-color: var(--accent); }
+  .news-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .news-tag {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    padding: 3px 8px;
+    border-radius: 5px;
+    text-transform: uppercase;
+  }
+  .news-time { font-size: 11px; color: var(--muted); font-family: 'DM Mono', monospace; }
+  .news-title { font-size: 13px; font-weight: 500; line-height: 1.5; color: var(--text); }
+  .news-source { font-size: 11px; color: var(--muted); margin-top: 6px; }
+
+  /* Bottom nav */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 480px;
+    background: rgba(10,14,20,0.92);
+    backdrop-filter: blur(20px);
+    border-top: 1px solid var(--border);
+    display: flex;
+    padding: 10px 0 18px;
+    z-index: 100;
+  }
+  .nav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 500;
+    transition: color 0.2s;
+  }
+  .nav-item.active { color: var(--accent); }
+  .nav-icon { font-size: 20px; }
+
+  /* Loading spinner */
+  .loading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 20px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .spinner {
+    width: 14px; height: 14px;
+    border: 2px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+
+  /* News loading skeleton */
+  .skeleton {
+    background: linear-gradient(90deg, var(--surface) 25%, var(--surface2) 50%, var(--surface) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+    border-radius: 8px;
+    height: 12px;
+    margin-bottom: 8px;
+  }
+
+  /* Allocation bar */
+  .alloc-section { padding: 0 20px 6px; }
+  .alloc-bar {
+    height: 8px;
+    border-radius: 10px;
+    display: flex;
+    overflow: hidden;
+    gap: 2px;
+    margin-bottom: 10px;
+  }
+  .alloc-seg { border-radius: 10px; transition: flex 0.5s ease; }
+  .alloc-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 4px;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .legend-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+
+  .hidden { display: none !important; }
+  .page { animation: fadeUp 0.3s ease; }
+
+  /* Refresh button */
+  .refresh-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--accent);
+    font-size: 11px;
+    padding: 5px 12px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .refresh-btn:hover { background: rgba(0,212,255,0.08); }
+
+  .header-right { display: flex; align-items: center; gap: 8px; }
+
+  /* Add asset button */
+  .add-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin: 14px 20px 0;
+    padding: 12px;
+    border: 1px dashed var(--border);
+    border-radius: 14px;
+    font-size: 13px;
+    color: var(--muted);
+    cursor: pointer;
+    background: none;
+    width: calc(100% - 40px);
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.2s;
+  }
+  .add-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* Modal */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(4px);
+    z-index: 200;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .modal {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px 20px 0 0;
+    padding: 24px 20px 40px;
+    width: 100%;
+    max-width: 480px;
+    animation: slideUp 0.3s ease;
+  }
+  @keyframes slideUp {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+  .modal-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .modal-close { font-size: 20px; cursor: pointer; color: var(--muted); }
+  .input-group { margin-bottom: 12px; }
+  .input-label { font-size: 11px; color: var(--muted); margin-bottom: 5px; letter-spacing: 0.8px; text-transform: uppercase; }
+  .input-field {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 14px;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .input-field:focus { border-color: var(--accent); }
+  .select-field {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 14px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    outline: none;
+    appearance: none;
+  }
+  .submit-btn {
+    width: 100%;
+    background: var(--accent);
+    color: var(--bg);
+    border: none;
+    border-radius: 12px;
+    padding: 14px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: opacity 0.2s;
+  }
+  .submit-btn:active { opacity: 0.8; }
+
+  .news-ai-response {
+    background: var(--surface2);
+    border: 1px solid rgba(0,212,255,0.2);
+    border-radius: 10px;
+    padding: 12px;
+    margin-top: 10px;
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--text);
+    display: none;
+  }
+  .ai-label {
+    font-size: 10px;
+    color: var(--accent);
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Header -->
+  <header>
+    <div class="logo">invest<span>.</span></div>
+    <div class="header-right">
+      <div class="date-badge" id="dateDisplay"></div>
+      <button class="refresh-btn" onclick="refreshAll()">↻ atualizar</button>
+    </div>
+  </header>
+
+  <!-- PAGE: CARTEIRA -->
+  <div id="page-carteira" class="page">
+
+    <!-- Summary -->
+    <div class="summary">
+      <div class="summary-card highlight">
+        <div class="card-label">Patrimônio Total</div>
+        <div class="card-value big" id="totalPatrimony">R$ 84.320,00</div>
+        <div class="card-sub">Atualizado agora</div>
+        <div class="badge up" id="totalReturn">▲ +R$ 3.210,00 (3,96%)</div>
+      </div>
+      <div class="summary-card">
+        <div class="card-label">Lucro Hoje</div>
+        <div class="card-value up-text" id="todayReturn">+R$ 412,00</div>
+        <div class="badge up">▲ +0,49%</div>
+      </div>
+      <div class="summary-card">
+        <div class="card-label">Ativos</div>
+        <div class="card-value" id="assetCount">8</div>
+        <div class="card-sub">na carteira</div>
+      </div>
+    </div>
+
+    <!-- Allocation bar -->
+    <div class="section-title">Alocação</div>
+    <div class="alloc-section">
+      <div class="alloc-bar" id="allocBar"></div>
+      <div class="alloc-legend" id="allocLegend"></div>
+    </div>
+
+    <!-- Asset tabs -->
+    <div class="section-title">Meus Ativos</div>
+    <div class="tabs">
+      <div class="tab active" onclick="filterAssets('todos', this)">Todos</div>
+      <div class="tab" onclick="filterAssets('acao', this)">Ações</div>
+      <div class="tab" onclick="filterAssets('fii', this)">FIIs</div>
+      <div class="tab" onclick="filterAssets('renda-fixa', this)">Renda Fixa</div>
+      <div class="tab" onclick="filterAssets('fundo', this)">Fundos</div>
+    </div>
+
+    <div class="asset-list" id="assetList"></div>
+
+    <button class="add-btn" onclick="openModal()">+ Adicionar ativo</button>
+  </div>
+
+  <!-- PAGE: NOTÍCIAS -->
+  <div id="page-noticias" class="page hidden">
+    <div style="padding: 16px 20px 8px; display: flex; align-items: center; gap: 10px;">
+      <div style="font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700;">Notícias da Carteira</div>
+      <div class="spinner" id="newsSpinner" style="display:none;"></div>
+    </div>
+    <div style="padding: 0 20px 14px; font-size: 12px; color: var(--muted);">
+      Analisadas com IA para seus ativos
+    </div>
+    <div class="news-list" id="newsList"></div>
+  </div>
+
+  <!-- PAGE: ANÁLISE -->
+  <div id="page-analise" class="page hidden">
+    <div style="padding: 16px 20px 8px;">
+      <div style="font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700;">Análise com IA</div>
+      <div style="font-size: 12px; color: var(--muted); margin-top: 4px;">Pergunte sobre seus investimentos</div>
+    </div>
+    <div style="padding: 0 20px;">
+      <div id="aiChat" style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; min-height: 60px;"></div>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px;" id="suggestedQuestions"></div>
+      <div style="display: flex; gap: 8px; position: relative;">
+        <input id="aiInput" class="input-field" placeholder="Ex: Devo comprar mais PETR4?" style="flex:1; padding-right: 44px;">
+        <button onclick="sendAiQuestion()" style="position:absolute; right:6px; top:50%; transform:translateY(-50%); background:var(--accent); border:none; border-radius:8px; padding:6px 10px; cursor:pointer; color:var(--bg); font-size:16px;">→</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom nav -->
+  <nav class="bottom-nav">
+    <div class="nav-item active" id="nav-carteira" onclick="showPage('carteira')">
+      <div class="nav-icon">💼</div>
+      <div>Carteira</div>
+    </div>
+    <div class="nav-item" id="nav-noticias" onclick="showPage('noticias')">
+      <div class="nav-icon">📰</div>
+      <div>Notícias</div>
+    </div>
+    <div class="nav-item" id="nav-analise" onclick="showPage('analise')">
+      <div class="nav-icon">🤖</div>
+      <div>IA</div>
+    </div>
+  </nav>
+</div>
+
+<!-- Add Asset Modal -->
+<div class="modal-overlay hidden" id="modal" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <div class="modal-title">
+      Adicionar Ativo
+      <span class="modal-close" onclick="closeModal()">✕</span>
+    </div>
+    <div class="input-group">
+      <div class="input-label">Ticker / Nome</div>
+      <input class="input-field" id="newTicker" placeholder="Ex: PETR4, MXRF11, CDB..." style="text-transform:uppercase;">
+    </div>
+    <div class="input-group">
+      <div class="input-label">Tipo</div>
+      <select class="select-field" id="newType">
+        <option value="acao">Ação</option>
+        <option value="fii">FII</option>
+        <option value="renda-fixa">Renda Fixa</option>
+        <option value="fundo">Fundo</option>
+      </select>
+    </div>
+    <div class="input-group">
+      <div class="input-label">Valor Investido (R$)</div>
+      <input class="input-field" id="newValue" type="number" placeholder="0,00">
+    </div>
+    <div class="input-group">
+      <div class="input-label">Quantidade (opcional)</div>
+      <input class="input-field" id="newQty" type="number" placeholder="0">
+    </div>
+    <button class="submit-btn" onclick="addAsset()">Adicionar à Carteira</button>
+  </div>
+</div>
+
+<script>
+// ============== DATA ==============
+const COLORS = {
+  acao: '#00d4ff',
+  fii: '#00ff88',
+  'renda-fixa': '#ff6b35',
+  fundo: '#a78bfa'
+};
+
+const TYPE_LABELS = {
+  acao: 'AÇÃO',
+  fii: 'FII',
+  'renda-fixa': 'RF',
+  fundo: 'FUNDO'
+};
+
+let assets = [
+  { ticker: 'PETR4', name: 'Petrobras PN', type: 'acao', invested: 15000, qty: 400, price: 39.20, change: 1.85 },
+  { ticker: 'VALE3', name: 'Vale ON', type: 'acao', invested: 12000, qty: 220, price: 58.40, change: -0.72 },
+  { ticker: 'ITUB4', name: 'Itaú Unibanco PN', type: 'acao', invested: 8000, qty: 280, price: 31.10, change: 0.45 },
+  { ticker: 'MXRF11', name: 'Maxi Renda FII', type: 'fii', invested: 10000, qty: 900, price: 11.20, change: 0.18 },
+  { ticker: 'HGLG11', name: 'CSHG Logística FII', type: 'fii', invested: 9000, qty: 65, price: 142.50, change: -0.55 },
+  { ticker: 'CDB-BRD', name: 'CDB Bradesco 120% CDI', type: 'renda-fixa', invested: 20000, qty: 1, price: 21320, change: 0.05 },
+  { ticker: 'TESOURO', name: 'Tesouro IPCA+ 2029', type: 'renda-fixa', invested: 5000, qty: 1, price: 5180, change: 0.02 },
+  { ticker: 'XP MULTI', name: 'XP Multimercado FIC', type: 'fundo', invested: 5000, qty: 1, price: 5320, change: 0.30 },
+];
+
+const NEWS = [
+  {
+    tag: 'PETR4', tagColor: '#00d4ff',
+    time: '2h atrás',
+    title: 'Petrobras anuncia pagamento de dividendos extraordinários de R$ 0,78 por ação',
+    source: 'InfoMoney',
+    impact: 'positive'
+  },
+  {
+    tag: 'VALE3', tagColor: '#ff6b35',
+    time: '3h atrás',
+    title: 'Queda no preço do minério de ferro na China pressiona ações da Vale',
+    source: 'Valor Econômico',
+    impact: 'negative'
+  },
+  {
+    tag: 'MXRF11', tagColor: '#00ff88',
+    time: '4h atrás',
+    title: 'MXRF11 distribui R$ 0,10 por cota em agosto — rendimento acima da média',
+    source: 'Funds Explorer',
+    impact: 'positive'
+  },
+  {
+    tag: 'SELIC', tagColor: '#a78bfa',
+    time: '5h atrás',
+    title: 'Copom mantém Selic em 10,50% — renda fixa segue atrativa para 2025',
+    source: 'Agência Brasil',
+    impact: 'neutral'
+  },
+  {
+    tag: 'ITUB4', tagColor: '#00d4ff',
+    time: '6h atrás',
+    title: 'Itaú reporta lucro líquido de R$ 9,8 bilhões no segundo trimestre',
+    source: 'Exame',
+    impact: 'positive'
+  },
+  {
+    tag: 'HGLG11', tagColor: '#00ff88',
+    time: '8h atrás',
+    title: 'FIIs de logística registram alta na taxa de vacância — setor em alerta',
+    source: 'Clube FII',
+    impact: 'negative'
+  },
+];
+
+// ============== RENDER ==============
+function formatBRL(val) {
+  return val.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+}
+
+function renderAssets(filter = 'todos') {
+  const list = document.getElementById('assetList');
+  list.innerHTML = '';
+  const filtered = filter === 'todos' ? assets : assets.filter(a => a.type === filter);
+  filtered.forEach((a, i) => {
+    const currentValue = a.type === 'renda-fixa' || a.type === 'fundo' ? a.price : a.qty * a.price;
+    const pnl = currentValue - a.invested;
+    const pnlPct = (pnl / a.invested * 100).toFixed(2);
+    const isUp = a.change >= 0;
+    const card = document.createElement('div');
+    card.className = 'asset-card';
+    card.style.animationDelay = `${i * 0.05}s`;
+    card.innerHTML = `
+      <div class="asset-icon" style="background:${COLORS[a.type]}18; color:${COLORS[a.type]}; border: 1px solid ${COLORS[a.type]}30">
+        ${TYPE_LABELS[a.type]}
+      </div>
+      <div class="asset-info">
+        <div class="asset-ticker">${a.ticker}</div>
+        <div class="asset-name">${a.name}</div>
+        <div style="font-size:11px; margin-top:3px; color:${pnl >= 0 ? 'var(--accent2)' : 'var(--red)'}">
+          ${pnl >= 0 ? '▲' : '▼'} ${pnl >= 0 ? '+' : ''}${formatBRL(pnl)} (${pnlPct}%)
+        </div>
+      </div>
+      <div class="asset-right">
+        <div class="asset-price">${a.type === 'renda-fixa' || a.type === 'fundo' ? formatBRL(a.price) : 'R$ ' + a.price.toFixed(2)}</div>
+        <div class="asset-change ${isUp ? 'up-text' : 'down-text'}">${isUp ? '+' : ''}${a.change.toFixed(2)}%</div>
+        <div style="font-size:10px; color:var(--muted); margin-top:3px;">${formatBRL(currentValue)}</div>
+      </div>
+    `;
+    list.appendChild(card);
+  });
+}
+
+function renderAllocation() {
+  const bar = document.getElementById('allocBar');
+  const legend = document.getElementById('allocLegend');
+  const totals = {};
+  let grand = 0;
+  assets.forEach(a => {
+    const val = a.type === 'renda-fixa' || a.type === 'fundo' ? a.price : a.qty * a.price;
+    totals[a.type] = (totals[a.type] || 0) + val;
+    grand += val;
+  });
+  bar.innerHTML = '';
+  legend.innerHTML = '';
+  const typeNames = { acao: 'Ações', fii: 'FIIs', 'renda-fixa': 'Renda Fixa', fundo: 'Fundos' };
+  Object.entries(totals).forEach(([type, val]) => {
+    const pct = (val / grand * 100).toFixed(1);
+    const seg = document.createElement('div');
+    seg.className = 'alloc-seg';
+    seg.style.flex = pct;
+    seg.style.background = COLORS[type];
+    bar.appendChild(seg);
+    const li = document.createElement('div');
+    li.className = 'legend-item';
+    li.innerHTML = `<div class="legend-dot" style="background:${COLORS[type]}"></div>${typeNames[type]} ${pct}%`;
+    legend.appendChild(li);
+  });
+}
+
+function updateSummary() {
+  let total = 0, invested = 0;
+  assets.forEach(a => {
+    const cur = a.type === 'renda-fixa' || a.type === 'fundo' ? a.price : a.qty * a.price;
+    total += cur;
+    invested += a.invested;
+  });
+  const pnl = total - invested;
+  const pct = (pnl / invested * 100).toFixed(2);
+  document.getElementById('totalPatrimony').textContent = formatBRL(total);
+  const retEl = document.getElementById('totalReturn');
+  retEl.textContent = `${pnl >= 0 ? '▲ +' : '▼ '}${formatBRL(pnl)} (${pct}%)`;
+  retEl.className = 'badge ' + (pnl >= 0 ? 'up' : 'down');
+  document.getElementById('assetCount').textContent = assets.length;
+}
+
+function renderNews() {
+  const list = document.getElementById('newsList');
+  list.innerHTML = '';
+  NEWS.forEach((n, i) => {
+    const el = document.createElement('div');
+    el.className = 'news-card';
+    el.style.animationDelay = `${i * 0.07}s`;
+    const impactIcon = n.impact === 'positive' ? '📈' : n.impact === 'negative' ? '📉' : '➡️';
+    el.innerHTML = `
+      <div class="news-meta">
+        <span class="news-tag" style="background:${n.tagColor}20; color:${n.tagColor}">${n.tag}</span>
+        <span style="font-size:14px">${impactIcon}</span>
+        <span class="news-time">${n.time}</span>
+      </div>
+      <div class="news-title">${n.title}</div>
+      <div class="news-source">📰 ${n.source}</div>
+      <div class="news-ai-response" id="ai-resp-${i}">
+        <div class="ai-label">⚡ Análise IA</div>
+        <div id="ai-text-${i}"></div>
+      </div>
+    `;
+    el.onclick = () => analyzeNews(n, i);
+    list.appendChild(el);
+  });
+}
+
+// ============== AI ANALYSIS ==============
+async function analyzeNews(news, idx) {
+  const respEl = document.getElementById(`ai-resp-${idx}`);
+  const textEl = document.getElementById(`ai-text-${idx}`);
+  if (respEl.style.display === 'block') { respEl.style.display = 'none'; return; }
+  respEl.style.display = 'block';
+  textEl.textContent = '⏳ Analisando...';
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        messages: [{
+          role: 'user',
+          content: `Você é um analista financeiro especialista em mercado brasileiro. Analise em 2-3 frases curtas e diretas o impacto desta notícia para um investidor que tem este ativo na carteira: "${news.title}". Seja objetivo e prático. Responda em português.`
+        }]
+      })
+    });
+    const data = await res.json();
+    textEl.textContent = data.content[0].text;
+  } catch {
+    textEl.textContent = 'Erro ao analisar. Tente novamente.';
+  }
+}
+
+// ============== AI CHAT ==============
+const SUGGESTED = [
+  'Como está minha carteira hoje?',
+  'Qual ativo tem melhor desempenho?',
+  'Devo diversificar mais?',
+  'Análise de risco da carteira'
+];
+
+function renderSuggested() {
+  const el = document.getElementById('suggestedQuestions');
+  el.innerHTML = '';
+  SUGGESTED.forEach(q => {
+    const btn = document.createElement('button');
+    btn.style.cssText = 'background:var(--surface); border:1px solid var(--border); color:var(--muted); font-size:11px; padding:6px 12px; border-radius:20px; cursor:pointer; font-family: DM Sans, sans-serif;';
+    btn.textContent = q;
+    btn.onclick = () => { document.getElementById('aiInput').value = q; sendAiQuestion(); };
+    el.appendChild(btn);
+  });
+}
+
+function addChatMsg(role, text) {
+  const chat = document.getElementById('aiChat');
+  const el = document.createElement('div');
+  el.style.cssText = `max-width:88%; padding:10px 14px; border-radius:${role==='user'?'14px 14px 4px 14px':'14px 14px 14px 4px'}; font-size:13px; line-height:1.5; animation: fadeUp 0.3s ease;`;
+  if (role === 'user') {
+    el.style.cssText += 'background:var(--accent); color:var(--bg); align-self:flex-end; margin-left:auto;';
+  } else {
+    el.style.cssText += 'background:var(--surface); border:1px solid var(--border); color:var(--text); align-self:flex-start;';
+  }
+  el.textContent = text;
+  chat.appendChild(el);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+async function sendAiQuestion() {
+  const input = document.getElementById('aiInput');
+  const q = input.value.trim();
+  if (!q) return;
+  input.value = '';
+  addChatMsg('user', q);
+  addChatMsg('assistant', '⏳ Analisando sua carteira...');
+  const carteiraSummary = assets.map(a => {
+    const val = a.type === 'renda-fixa' || a.type === 'fundo' ? a.price : a.qty * a.price;
+    const pnl = ((val - a.invested) / a.invested * 100).toFixed(1);
+    return `${a.ticker} (${a.type}): ${formatBRL(val)} | retorno: ${pnl}%`;
+  }).join('\n');
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        messages: [{
+          role: 'user',
+          content: `Você é um assistente financeiro especializado em mercado brasileiro. O usuário tem esta carteira:\n${carteiraSummary}\n\nPergunta: ${q}\n\nResponda de forma direta e útil em 3-5 frases. Use dados reais da carteira acima. Seja como um consultor financeiro amigo. Responda em português.`
+        }]
+      })
+    });
+    const data = await res.json();
+    const chat = document.getElementById('aiChat');
+    chat.removeChild(chat.lastChild);
+    addChatMsg('assistant', data.content[0].text);
+  } catch {
+    const chat = document.getElementById('aiChat');
+    chat.removeChild(chat.lastChild);
+    addChatMsg('assistant', 'Erro ao conectar. Tente novamente.');
+  }
+}
+
+document.getElementById('aiInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') sendAiQuestion();
+});
+
+// ============== NAV ==============
+function showPage(page) {
+  ['carteira', 'noticias', 'analise'].forEach(p => {
+    document.getElementById(`page-${p}`).classList.toggle('hidden', p !== page);
+    document.getElementById(`nav-${p}`).classList.toggle('active', p === page);
+  });
+}
+
+function filterAssets(type, el) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  renderAssets(type);
+}
+
+// ============== MODAL ==============
+function openModal() { document.getElementById('modal').classList.remove('hidden'); }
+function closeModal() { document.getElementById('modal').classList.add('hidden'); }
+function closeModalOutside(e) { if (e.target.id === 'modal') closeModal(); }
+
+function addAsset() {
+  const ticker = document.getElementById('newTicker').value.toUpperCase().trim();
+  const type = document.getElementById('newType').value;
+  const value = parseFloat(document.getElementById('newValue').value) || 0;
+  const qty = parseFloat(document.getElementById('newQty').value) || 1;
+  if (!ticker || !value) { alert('Preencha pelo menos o ticker e o valor.'); return; }
+  assets.push({ ticker, name: ticker, type, invested: value, qty, price: value / qty, change: 0 });
+  updateSummary();
+  renderAssets();
+  renderAllocation();
+  closeModal();
+  document.getElementById('newTicker').value = '';
+  document.getElementById('newValue').value = '';
+  document.getElementById('newQty').value = '';
+}
+
+// ============== BRAPI REAL QUOTES ==============
+const BRAPI_TOKEN = '46ionwbwix8g8HRbRjrh3z';
+
+async function fetchRealQuotes() {
+  const btn = document.querySelector('.refresh-btn');
+  btn.textContent = '⏳ buscando...';
+  btn.disabled = true;
+
+  // Only fetch tickers that are acao or fii (B3 tickers)
+  const b3Assets = assets.filter(a => a.type === 'acao' || a.type === 'fii');
+  if (b3Assets.length === 0) {
+    btn.textContent = '↻ atualizar';
+    btn.disabled = false;
+    return;
+  }
+
+  const tickers = b3Assets.map(a => a.ticker).join(',');
+  try {
+    const res = await fetch(`https://brapi.dev/api/quote/${tickers}?token=${BRAPI_TOKEN}`);
+    const data = await res.json();
+    if (data.results) {
+      data.results.forEach(q => {
+        const asset = assets.find(a => a.ticker === q.symbol);
+        if (asset) {
+          asset.price = q.regularMarketPrice;
+          asset.change = q.regularMarketChangePercent;
+          asset.name = q.shortName || asset.name;
+        }
+      });
+      updateSummary();
+      renderAssets();
+      renderAllocation();
+      showToast('✅ Cotações atualizadas com dados reais da B3!');
+    }
+  } catch (e) {
+    showToast('⚠️ Erro ao buscar cotações. Verifique sua conexão.');
+  }
+
+  btn.textContent = '↻ atualizar';
+  btn.disabled = false;
+}
+
+function refreshAll() {
+  fetchRealQuotes();
+}
+
+function showToast(msg) {
+  let t = document.getElementById('toast');
+  if (!t) {
+    t = document.createElement('div');
+    t.id = 'toast';
+    t.style.cssText = 'position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#1e2d3d;color:#e8f0fe;padding:10px 20px;border-radius:20px;font-size:12px;z-index:999;border:1px solid #00d4ff44;animation:fadeUp 0.3s ease;white-space:nowrap;';
+    document.body.appendChild(t);
+  }
+  t.textContent = msg;
+  t.style.display = 'block';
+  setTimeout(() => { t.style.display = 'none'; }, 3000);
+}
+
+// ============== DATE ==============
+function updateDate() {
+  const now = new Date();
+  const opts = { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' };
+  document.getElementById('dateDisplay').textContent = now.toLocaleDateString('pt-BR', opts).replace(',', '');
+}
+
+// ============== INIT ==============
+updateDate();
+updateSummary();
+renderAssets();
+renderAllocation();
+renderNews();
+renderSuggested();
+setInterval(updateDate, 60000);
+
+// Auto-fetch real quotes on load
+fetchRealQuotes();
+</script>
+</body>
+</html>
